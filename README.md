@@ -1,4 +1,4 @@
-<p align="center"><img src="docs/assets/banner-overview.png" alt="PedalUp" width="100%"></p>
+<p align="center"><img src="docs/assets/overview.jfif" alt="PedalUp" width="100%"></p>
 
 <p align="center">
   <a href="README.md"><img src="docs/assets/nav-overview-active.png" alt="Overview" width="160"></a>
