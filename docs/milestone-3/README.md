@@ -1,6 +1,8 @@
-$$\Huge\textsf{\textbf{Backend}}\ {\color{#8b5cf6}\textsf{\textbf{API}}}$$
+<div align="center">
 
-$$\large\color{#8b949e}\textsf{Milestone 3 of 3}$$
+# $\Large\textsf{\textbf{Backend}}\ {\color{#8b5cf6}\textsf{\textbf{API}}}$
+
+</div>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>

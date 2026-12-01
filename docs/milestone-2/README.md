@@ -1,6 +1,8 @@
-$$\Huge\textsf{\textbf{Database}}\ {\color{#8b5cf6}\textsf{\textbf{Design}}}$$
+<div align="center">
 
-$$\large\color{#8b949e}\textsf{Milestone 2 of 3}$$
+# $\Large\textsf{\textbf{Database}}\ {\color{#8b5cf6}\textsf{\textbf{Design}}}$
+
+</div>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>

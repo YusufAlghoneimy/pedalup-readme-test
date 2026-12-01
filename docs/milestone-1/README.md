@@ -1,6 +1,8 @@
-$$\Huge\textsf{\textbf{User}}\ {\color{#8b5cf6}\textsf{\textbf{Requirements}}}$$
+<div align="center">
 
-$$\large\color{#8b949e}\textsf{Milestone 1 of 3}$$
+# $\Large\textsf{\textbf{User}}\ {\color{#8b5cf6}\textsf{\textbf{Requirements}}}$
+
+</div>
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>
