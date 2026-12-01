@@ -1,4 +1,6 @@
-<p align="center"><img src="../../docs/assets/banner-milestone-2.png" alt="Milestone 2" width="100%"></p>
+$$\Huge\textsf{\textbf{Database}}\ {\color{#8b5cf6}\textsf{\textbf{Design}}}$$
+
+$$\large\color{#8b949e}\textsf{Milestone 2 of 3}$$
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>

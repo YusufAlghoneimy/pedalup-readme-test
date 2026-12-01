@@ -7,14 +7,6 @@
   <a href="docs/milestone-3/README.md"><img src="docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
 </p>
 
-<p align="center">
-  <img alt="Node.js" src="https://img.shields.io/badge/Node.js-22-7c3aed?style=flat-square&logo=nodedotjs&logoColor=white">
-  <img alt="Express" src="https://img.shields.io/badge/Express-5-7c3aed?style=flat-square&logo=express&logoColor=white">
-  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-18-7c3aed?style=flat-square&logo=postgresql&logoColor=white">
-  <img alt="JWT" src="https://img.shields.io/badge/Auth-JWT-7c3aed?style=flat-square&logo=jsonwebtokens&logoColor=white">
-  <img alt="Postman" src="https://img.shields.io/badge/Tested%20with-Postman-7c3aed?style=flat-square&logo=postman&logoColor=white">
-</p>
-
 ## What PedalUp does
 
 PedalUp rents bikes to GIU students and staff. A rider signs up with a university email, picks a station on the map, scans the QR code on a bike and rides. Minutes are billed as they are used, a ride may last one hour before the higher rate starts, and the bike goes back into a free dock at any of the five stations. Admins keep the fleet running, and the operating company sets the prices.

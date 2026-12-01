@@ -1,4 +1,6 @@
-<p align="center"><img src="../../docs/assets/banner-milestone-3.png" alt="Milestone 3" width="100%"></p>
+$$\Huge\textsf{\textbf{Backend}}\ {\color{#8b5cf6}\textsf{\textbf{API}}}$$
+
+$$\large\color{#8b949e}\textsf{Milestone 3 of 3}$$
 
 <p align="center">
   <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>
