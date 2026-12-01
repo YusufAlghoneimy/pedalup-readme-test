@@ -1,59 +1,64 @@
-<h1 align="center">Milestone 2 · Database Design</h1>
-
-<p align="center">An entity relationship diagram and a PostgreSQL schema that cover every Must story of the backlog.</p>
+<p align="center"><img src="../../docs/assets/banner-milestone-2.png" alt="Milestone 2" width="100%"></p>
 
 <p align="center">
-  <a href="../../README.md"><img alt="Overview" src="https://img.shields.io/badge/Overview-d0d7de?style=for-the-badge"></a>
-  <a href="../../docs/milestone-1/README.md"><img alt="Milestone 1" src="https://img.shields.io/badge/Milestone%201-d0d7de?style=for-the-badge"></a>
-  <a href="../../docs/milestone-2/README.md"><img alt="Milestone 2" src="https://img.shields.io/badge/Milestone%202-24292f?style=for-the-badge"></a>
-  <a href="../../docs/milestone-3/README.md"><img alt="Milestone 3" src="https://img.shields.io/badge/Milestone%203-d0d7de?style=for-the-badge"></a>
+  <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="160"></a>
+  <a href="../../docs/milestone-1/README.md"><img src="../../docs/assets/nav-milestone-1.png" alt="Milestone 1" width="160"></a>
+  <a href="../../docs/milestone-2/README.md"><img src="../../docs/assets/nav-milestone-2-active.png" alt="Milestone 2" width="160"></a>
+  <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3.png" alt="Milestone 3" width="160"></a>
 </p>
 
-## Summary
+<p align="center"><img src="../../docs/assets/stats-milestone-2.png" alt="Key numbers" width="100%"></p>
 
-| Aspect | Details |
-|---|---|
-| **Diagram** | Crow's foot notation, drawn in draw.io |
-| **Size** | 19 tables, 32 relationships |
-| **Database** | PostgreSQL, created by three SQL scripts |
-| **Normal form** | Third normal form |
+## The diagram
 
-## Entity relationship diagram
+<p align="center"><img src="../images/m2/erd.png" alt="Entity relationship diagram of the Smart Bike Rental App" width="100%"></p>
+<p align="center"><sub>Full ERD in crow's foot notation. Editable source: <a href="erd.drawio">erd.drawio</a>, opens at <a href="https://app.diagrams.net">app.diagrams.net</a>.</sub></p>
 
-<p align="center">
-  <img src="../images/m2/erd.png" alt="ERD of the Smart Bike Rental App" width="100%">
-</p>
+Every line carries a name that reads from parent to child, such as *riders rides sessions*, and a cardinality at both ends. Primary keys are underlined, foreign keys are in italics, and unique natural keys are marked UK. The diagram is easiest to read in three parts.
 
-<p align="center"><sub>Editable source: <a href="erd.drawio">erd.drawio</a>, open it at <a href="https://app.diagrams.net">app.diagrams.net</a></sub></p>
+### People and access
 
-## Design decisions
+<p align="center"><img src="../images/m2/erd-riders-and-access.png" alt="Riders, admins, ID verification, blocks, areas and notifications" width="80%"></p>
 
-| Decision | Reason |
-|---|---|
-| **One table per role** (`riders`, `admins`, `companies`) | Each role stores different data and has its own permissions |
-| **Docks as their own table** | A station holds many docks, and a bike is parked in exactly one dock, which makes a full station easy to detect |
-| **Rides are stored in `sessions`** | One row per ride links the rider, the bike, the start and end stations and the pricing rule in force |
-| **Pricing kept in `pricing_rules`** | A price change creates a new rule with a start date, so past rides keep the price they were charged |
-| **A payment applies at most one discount** | `payments.discount_id` resolves what would otherwise be a many to many relationship |
-| **Naming** | Lowercase `snake_case`, plural table names, primary keys named `<table>_id` |
-| **Time values** | Stored as timestamps with time zone, so the API and the database agree on durations |
+Each role has its own table, because a rider, an admin and a company store different data and get different permissions. A rider submits an ID photo that an admin reviews. Admins draw the green and red areas, and a rider who breaks an area rule or leaves a ride unpaid gets a block with a start and an end time. Notifications go to either a rider or an admin, never both.
 
-## Schema scripts
+### Rides, stations and bikes
 
-| Script | Purpose |
-|---|---|
-| [`01_create_tables.sql`](../../schema/01_create_tables.sql) | All 19 tables in dependency order with primary keys, unique keys, defaults and all 32 foreign keys with their `ON DELETE` rules |
-| [`02_constraints_indexes.sql`](../../schema/02_constraints_indexes.sql) | Business rule checks, partial unique indexes (one active ride per rider and per bike) and an index on every foreign key |
-| [`03_seed_data.sql`](../../schema/03_seed_data.sql) | Sample rows for every table, so every relationship can be tested |
+<p align="center"><img src="../images/m2/erd-rides-stations-bikes.png" alt="Sessions, complaints, maintenance, stations, docks and bikes" width="80%"></p>
 
-### Running the scripts
+This is the heart of the service. A station contains docks, and a dock holds at most one bike, so a full station is simply a station with no empty dock. Every ride is one row in `sessions`, linking the rider, the bike, the start and end stations and the pricing rule that applied. Problems reported by riders land in `complaints`, and an admin can turn a complaint into a maintenance task for a technician.
 
-1. In pgAdmin, create an empty database named `smart_bike_rental`.
-2. Open **Tools → Query Tool**.
-3. Run `01`, then `02`, then `03` with **F5**.
-4. Refresh **Schemas → public → Tables**. Nineteen tables are listed, and script `03` ends with a row count for each.
+### Money
+
+<p align="center"><img src="../images/m2/erd-money.png" alt="Subscriptions, payments, plans, companies and discounts" width="80%"></p>
+
+The company owns the prices. A change of price creates a new row in `pricing_rules` with its own start date, so an old ride keeps the price it was charged. A payment covers either one ride or one subscription and applies at most one discount, which keeps the model free of any unresolved many to many relationship.
+
+## Rules the schema follows
+
+1. **Names.** Lowercase `snake_case`, plural table names, and every primary key named `<table>_id`.
+2. **Third normal form.** No repeating groups, no partial or transitive dependencies.
+3. **Every foreign key has a deliberate `ON DELETE` rule:** history such as rides and payments is protected, optional links are cleared, and pure child rows such as docks go with their parent.
+4. **Business rules live in the database.** Check constraints cover statuses, email format, ride times and amounts, and partial unique indexes allow only one active ride per rider and per bike.
+5. **Time values carry a time zone,** so the database and the API always agree on how long a ride lasted.
+
+## Building the database
+
+The schema is built by three scripts in [`schema/`](../../schema), run in order on an empty database.
+
+1. [`01_create_tables.sql`](../../schema/01_create_tables.sql) creates all 19 tables in dependency order, with their keys, defaults and 32 foreign keys.
+2. [`02_constraints_indexes.sql`](../../schema/02_constraints_indexes.sql) adds the business rule checks, the partial unique indexes and an index on every foreign key.
+3. [`03_seed_data.sql`](../../schema/03_seed_data.sql) fills every table with a few realistic rows, so each relationship can be seen working, and ends with a row count per table.
+
+In pgAdmin: create a database named `smart_bike_rental`, open **Tools → Query Tool**, run the three files in order with **F5**, then refresh **Schemas → public → Tables** to see the nineteen tables.
 
 ## Traceability
+
+Every Must story is covered by at least one table.
+
+<details>
+<summary><b>Tables and the user stories they serve</b></summary>
+<br>
 
 | Table | User stories |
 |---|---|
@@ -77,8 +82,10 @@
 | `complaints` | US-018, US-027 |
 | `maintenance_tasks` | US-026, US-027 |
 
-US-020 (chatbot) and US-029 (dashboard) need no table of their own. The chatbot stores nothing, and the dashboard is computed from `sessions`, `payments` and `subscriptions`.
+US-020 (chatbot) and US-029 (dashboard) need no table of their own: the chatbot stores nothing, and the dashboard is computed from rides, payments and subscriptions.
 
-## Next
+</details>
 
-[Milestone 3](../milestone-3/README.md) builds the backend API on top of this schema and adds the columns the API needs.
+---
+
+<p align="center">Previous: <a href="../milestone-1/README.md"><b>Milestone 1</b></a> &nbsp;&nbsp;·&nbsp;&nbsp; Next: <a href="../milestone-3/README.md"><b>Milestone 3, Backend API</b></a></p>

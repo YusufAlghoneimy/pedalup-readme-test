@@ -1,41 +1,39 @@
-<h1 align="center">Milestone 3 · Backend API</h1>
-
-<p align="center">A secure REST API in Node.js and Express that turns the Milestone 2 database into a working bike rental service.</p>
+<p align="center"><img src="../../docs/assets/banner-milestone-3.png" alt="Milestone 3" width="100%"></p>
 
 <p align="center">
-  <a href="../../README.md"><img alt="Overview" src="https://img.shields.io/badge/Overview-d0d7de?style=for-the-badge"></a>
-  <a href="../../docs/milestone-1/README.md"><img alt="Milestone 1" src="https://img.shields.io/badge/Milestone%201-d0d7de?style=for-the-badge"></a>
-  <a href="../../docs/milestone-2/README.md"><img alt="Milestone 2" src="https://img.shields.io/badge/Milestone%202-d0d7de?style=for-the-badge"></a>
-  <a href="../../docs/milestone-3/README.md"><img alt="Milestone 3" src="https://img.shields.io/badge/Milestone%203-24292f?style=for-the-badge"></a>
+  <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="160"></a>
+  <a href="../../docs/milestone-1/README.md"><img src="../../docs/assets/nav-milestone-1.png" alt="Milestone 1" width="160"></a>
+  <a href="../../docs/milestone-2/README.md"><img src="../../docs/assets/nav-milestone-2.png" alt="Milestone 2" width="160"></a>
+  <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3-active.png" alt="Milestone 3" width="160"></a>
 </p>
 
-## Summary
+<p align="center"><img src="../../docs/assets/stats-milestone-3.png" alt="Key numbers" width="100%"></p>
 
-| Aspect | Details |
-|---|---|
-| **Stack** | Node.js, Express 5, PostgreSQL, `pg`, `bcrypt`, `jsonwebtoken`, `qrcode` |
-| **Endpoints** | 19, grouped into six modules |
-| **Security** | JWT for people, a shared device key for bike hardware, role checks for admin routes |
-| **Testing** | Postman collection with 39 requests and 59 tests, all passing on a fresh database |
+## What was built
 
-## Architecture
+A REST API in Node.js and Express that sits between the apps and the Milestone 2 database. It registers riders, logs people in, lists stations and bikes, unlocks a bike from its QR code, tracks it while it moves, closes the ride and records the damage reports. Nineteen endpoints in six modules, each one secured, each one tested.
 
-Every request passes through the same four layers. A controller never writes SQL, and a service never touches the request or the response, so each part can be read and tested on its own.
+## How a request travels
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','secondaryColor':'#f5f3ff','tertiaryColor':'#faf5ff','lineColor':'#8b5cf6','clusterBkg':'#f5f3ff','clusterBorder':'#a78bfa','edgeLabelBackground':'#f5f3ff','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
 flowchart LR
-    REQ(["HTTP request"]) --> RT["Route"] --> MW["Middleware"] --> CT["Controller"] --> SV["Service"] --> DB[("PostgreSQL")]
-    MW -. "401 or 403" .-> ERR["Error handler"]
+    REQ(["Request"]):::edge --> RT["Route"] --> MW["Middleware"] --> CT["Controller"] --> SV["Service"] --> DB[("PostgreSQL")]
+    MW -. "401 or 403" .-> ERR["Error handler"]:::err
     SV -. "HttpError" .-> ERR
+    classDef default stroke-width:2px,font-weight:600;
+    classDef edge fill:#7c3aed,stroke:#5b21b6,color:#ffffff,stroke-width:2px,font-weight:600;
+    classDef err fill:#fdf2f8,stroke:#be185d,color:#831843,stroke-width:2px,font-weight:600;
 ```
 
-| Layer | Responsibility |
-|---|---|
-| **Route** | Maps a URL and method to a controller and lists the middleware it needs |
-| **Middleware** | `authenticate` checks the JWT, `authorize` checks the role, `deviceAuth` checks the bike's key |
-| **Controller** | Reads the request, calls one service function and sends the response |
-| **Service** | Applies the business rules and runs the SQL, using transactions where several rows change together |
-| **Error handler** | Turns every error into the same JSON shape with the right status code |
+Every request passes the same four layers, and each layer has one job.
+
+1. **Route.** Maps a URL and a method to a controller, and lists the checks it needs.
+2. **Middleware.** `authenticate` verifies the login token, `authorize('admin')` verifies the role, and `deviceAuth` verifies the key sent by bike hardware.
+3. **Controller.** Reads the request, calls one service function and sends the answer. It never writes SQL.
+4. **Service.** Holds the business rules and the SQL, and uses a transaction whenever several rows must change together. It never touches the request or the response.
+
+Anything that goes wrong ends up in one error handler, so every failure comes back in the same JSON shape with the right status code.
 
 <details>
 <summary><b>Source folder</b></summary>
@@ -43,225 +41,204 @@ flowchart LR
 
 ```text
 src/
-├── server.js               starts the API after checking the database connection
+├── server.js               starts the API once the database answers
 ├── app.js                  Express setup, JSON parsing, routes, error handler
 ├── config/db.js            PostgreSQL connection pool
 ├── middleware/
-│   ├── auth.js             authenticate (valid JWT) and authorize (allowed role)
-│   ├── deviceAuth.js       x-device-key check for the bike lock and GPS
-│   └── errorHandler.js     turns every error into a JSON response
+│   ├── auth.js             authenticate and authorize
+│   ├── deviceAuth.js       x-device-key check for lock and GPS
+│   └── errorHandler.js     one JSON error format for the whole API
 ├── routes/                 one file per module, plus index.js
 ├── controllers/            one file per module
 ├── services/               one file per module
 └── utils/
-    ├── httpError.js        error with an HTTP status code
-    └── sustainability.js   distance, CO2 saved and calories for a ride
+    ├── httpError.js        error carrying an HTTP status
+    └── sustainability.js   distance, CO2 saved and calories
 ```
 
 </details>
 
-## The unlock flow
+## A ride, step by step
 
-Unlocking is the core of the service. Scanning the QR code runs one database transaction: either every step below succeeds, or nothing changes.
+Every screenshot below comes from the real API running against the database, with the request in Postman and the result checked in pgAdmin.
+
+### 1. A rider signs up
+
+<p align="center"><img src="../images/m3/register-201.png" alt="Register returns 201 with the new rider" width="75%"></p>
+
+Registration only accepts a GIU email address, which is the client's first rule. The response is `201 Created` with the new rider and a personal referral code. Signing up twice with the same email is refused with `409`.
+
+<p align="center"><img src="../images/m3/pgadmin-password-hash.png" alt="pgAdmin shows the password stored as a bcrypt hash" width="100%"></p>
+
+The password never reaches the database as text. pgAdmin shows what is stored instead: a bcrypt hash that cannot be turned back into the password.
+
+### 2. Logging in
+
+<p align="center"><img src="../images/m3/login-admin-200.png" alt="Admin login returns a JWT" width="75%"></p>
+
+Login checks the email against the three role tables and returns a signed token valid for one day. The token carries the user's id and role, and every later request sends it back. Five wrong passwords in a row lock a rider out for fifteen minutes.
+
+### 3. Stations and their docks
+
+<p align="center"><img src="../images/m3/pgadmin-docks-per-station.png" alt="pgAdmin shows four docks created for the new station" width="100%"></p>
+
+Any logged in user can list the stations with the number of free bikes at each. Only an admin can add a station, and adding one also creates its empty docks in the same transaction. Here the new station 5 arrives with its four docks.
+
+### 4. Adding a bike
+
+<p align="center">
+  <img src="../images/m3/add-bike-qr-201.png" alt="Adding a bike returns its QR payload and QR image" width="72%">
+  <img src="../images/m3/bike-qr-code.png" alt="The generated QR code" width="24%">
+</p>
+
+An admin registers a bike at a station. The API parks it in a free dock, gives it a unique QR payload and returns the QR code as an image ready to print on the frame. A station with no free dock answers `409`.
+
+### 5. Finding and servicing bikes
+
+<p align="center">
+  <img src="../images/m3/filter-bikes-200.png" alt="Filtering available bikes at station 1" width="49%">
+  <img src="../images/m3/set-maintenance-200.png" alt="Admin sets a bike to maintenance" width="49%">
+</p>
+
+Riders filter bikes by status and station, for example the available bikes at station 1. Admins move a bike to maintenance and back. A bike that is out on a ride cannot have its status changed.
+
+### 6. Unlocking
 
 ```mermaid
+%%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','secondaryColor':'#f5f3ff','tertiaryColor':'#faf5ff','lineColor':'#8b5cf6','clusterBkg':'#f5f3ff','clusterBorder':'#a78bfa','edgeLabelBackground':'#f5f3ff','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
 sequenceDiagram
     autonumber
     actor Rider
     participant API as Express API
     participant DB as PostgreSQL
     participant Lock as Bike lock
-    Rider->>API: POST /bikes/:id/unlock with JWT and QR payload
-    Note over API: authenticate and authorize('rider')
-    API->>DB: BEGIN, lock the bike row (FOR UPDATE)
-    API->>DB: check QR code, bike available, rider not blocked, no active ride
-    API->>DB: bike in use and UNLOCKED, dock freed, new session opened
+    Rider->>API: POST /bikes/:id/unlock with token and QR payload
+    Note over API: authenticate, authorize rider
+    API->>DB: BEGIN and lock the bike row
+    API->>DB: check QR, bike free, rider not blocked, no active ride
+    API->>DB: bike in use and unlocked, dock freed, ride opened
     API->>DB: COMMIT
-    API-->>Rider: 201 Created with the rental
-    Lock->>API: GET /bikes/:id/lock-status with x-device-key
-    API-->>Lock: command unlock
+    API-->>Rider: 201 Created with the ride
+    Lock->>API: GET /bikes/:id/lock-status with device key
+    API-->>Lock: unlock
 ```
 
-<table>
-  <tr>
-    <td width="70%" align="center"><img src="../images/m3/unlock-bike-201.png" alt="Postman: unlock returns 201 with the new rental"></td>
-    <td width="30%" align="center"><img src="../images/m3/bike-qr-code.png" alt="QR code generated for a bike" width="200"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>The unlock request returns the new rental</sub></td>
-    <td align="center"><sub>The QR code generated when a bike is added</sub></td>
-  </tr>
-</table>
+Unlocking is one database transaction. The bike row is locked first, so two riders scanning the same bike at the same moment cannot both win. Either every step succeeds, or nothing changes.
 
-Ending a ride is the mirror image: one transaction closes the session, parks the bike in a free dock at the end station, locks it, and stores the distance, the CO2 saved and the calories burned. A full station is refused with `409`.
+<p align="center">
+  <img src="../images/m3/lock-status-locked.png" alt="Lock status before unlocking says lock" width="49%">
+  <img src="../images/m3/unlock-bike-201.png" alt="Unlock returns 201 with the new ride" width="49%">
+</p>
 
-## Getting started
+Before the scan, the lock asks the API what to do and is told to stay locked. The rider scans the code and the API opens the ride.
 
-**Requirements:** Node.js 18 or newer, PostgreSQL with pgAdmin, Postman.
+<p align="center"><img src="../images/m3/lock-status-unlocked.png" alt="Lock status after unlocking says unlock" width="75%"></p>
 
-1. **Database.** Create an empty database `smart_bike_rental` and run the scripts in [`schema/`](../../schema) in this order:
+When the lock asks again, the answer has changed to `unlock`, and the bike opens.
 
-   | Order | Script | Adds |
-   |:-:|---|---|
-   | 1 | `01_create_tables.sql` | Tables and foreign keys |
-   | 2 | `02_constraints_indexes.sql` | Checks and indexes |
-   | 3 | `03_seed_data.sql` | Sample data |
-   | 4 | `04_milestone3_changes.sql` | Columns the API needs |
-   | 5 | `test_passwords.sql` | Known passwords for the test accounts |
+### 7. When the API says no
 
-2. **Configuration.** Copy `.env.example` to `.env` and set your PostgreSQL password.
+<p align="center">
+  <img src="../images/m3/unlock-fake-qr-400.png" alt="A fake QR code is refused with 400" width="49%">
+  <img src="../images/m3/unlock-again-409.png" alt="A bike already in use is refused with 409" width="49%">
+</p>
 
-   | Variable | Meaning |
-   |---|---|
-   | `PORT` | Port of the API, `3000` |
-   | `DATABASE_URL` | PostgreSQL connection string |
-   | `JWT_SECRET` | Secret used to sign login tokens |
-   | `DEVICE_KEY` | Key the bike hardware sends; keep `bike-device-key-123` to match the Postman collection |
+A QR code that does not belong to the bike is refused with `400`. Trying to unlock a bike that is already out is refused with `409`, and so is a rider who already has an active ride.
 
-3. **Install and run.**
+### 8. Live location
 
-   ```bash
-   npm install
-   npm run dev
-   ```
+<p align="center"><img src="../images/m3/pgadmin-bike-location.png" alt="pgAdmin shows the new latitude, longitude and time" width="100%"></p>
 
-   The terminal prints `API on :3000`. Opening `http://localhost:3000/api/health` returns `{"status":"ok"}`.
+While the bike moves, its GPS unit sends its position using the device key. Each report overwrites the bike's latitude and longitude and stamps the time, which is what the live map reads.
 
-> [!IMPORTANT]
-> `.env` holds the database password and the JWT secret. It is listed in `.gitignore` and must never be committed.
+### 9. Ending the ride
 
-### Test accounts
+<p align="center"><img src="../images/m3/pgadmin-bike-after-ride.png" alt="pgAdmin shows the bike available, locked and in dock 7" width="100%"></p>
 
-| Role | Email | Password |
-|---|---|---|
-| Rider | `rider01@giu.example` | `Rider123!` |
-| Admin | `admin1@bikes.example` | `Admin123!` |
+Ending a ride mirrors the unlock in one transaction. The ride is closed, the bike is parked in a free dock at the end station and locked, and the distance, the CO2 saved compared with a car and the calories burned are stored with the ride. A full end station answers `409`, so the rider is sent elsewhere.
+
+### 10. Profile and statistics
+
+<p align="center"><img src="../images/m3/pgadmin-profile-updated.png" alt="pgAdmin shows the updated name and phone" width="100%"></p>
+
+Riders update their name and phone, read their ride history and see their totals: rides taken, kilometres ridden, CO2 saved and calories burned.
+
+### 11. Security in practice
+
+<p align="center">
+  <img src="../images/m3/rider-on-admin-route-403.png" alt="A rider adding a station is refused with 403" width="49%">
+  <img src="../images/m3/device-key-wrong-401.png" alt="A wrong device key is refused with 401" width="49%">
+</p>
+
+A rider calling an admin route gets `403`. A device with the wrong key gets `401`, and so does any request with a missing or expired token.
+
+## Testing
+
+<p align="center"><img src="../images/m3/postman-runner-all-green.png" alt="Postman Collection Runner with every request passing" width="100%"></p>
+
+The [Postman collection](../../postman/PedalUpAPI.postman_collection.json) holds 39 requests in eight folders, one per module. The login requests save their tokens into collection variables, adding a bike saves its id and QR code, and unlocking saves the ride id, so the whole collection runs top to bottom with no manual steps.
+
+<p align="center"><img src="../images/m3/newman-summary.png" alt="Newman summary: 39 requests, 59 assertions, none failed" width="60%"></p>
+
+The same collection run from the command line with Newman, on a freshly seeded database: 39 requests, 59 assertions, none failed.
+
+The collection checks failures as carefully as successes. It confirms that a missing token, a rider on an admin route, an admin trying to unlock, a fake QR code, a second unlock, a second end of the same ride, a wrong device key, an impossible location and a full station are all refused with the correct code.
 
 ## API reference
 
 | Method | Endpoint | Access | Purpose | Story |
 |:-:|---|:-:|---|:-:|
 | `POST` | `/api/auth/register` | public | Create a rider account with a GIU email | US-001 |
-| `POST` | `/api/auth/login` | public | Log in and receive a JWT; locks after 5 failed attempts | US-003 |
-| `GET` | `/api/users/me` | JWT | Own profile | US-021 |
+| `POST` | `/api/auth/login` | public | Log in and receive a token | US-003 |
+| `GET` | `/api/users/me` | token | Own profile | US-021 |
 | `PATCH` | `/api/users/me` | rider | Update name and phone | US-021 |
-| `GET` | `/api/users/me/stats` | rider | Total distance, CO2 saved and calories | US-021 |
-| `GET` | `/api/stations` | JWT | Stations with free bikes and docks | US-004 |
+| `GET` | `/api/users/me/stats` | rider | Distance, CO2 saved and calories | US-021 |
+| `GET` | `/api/stations` | token | Stations with free bikes and docks | US-004 |
 | `POST` | `/api/stations` | admin | Add a station and its docks | US-022 |
-| `GET` | `/api/bikes` | JWT | List bikes, filter by status and station | US-005 |
-| `POST` | `/api/bikes` | admin | Register a bike and generate its QR code | US-023 |
-| `PATCH` | `/api/bikes/:id/status` | admin | Set a bike to maintenance or available | US-023 |
-| `POST` | `/api/bikes/:id/unlock` | rider | Scan the QR code, open the lock, start the ride | US-006 |
-| `GET` | `/api/bikes/:id/lock-status` | device | The lock asks whether to open | US-006 |
-| `POST` | `/api/bikes/:id/location` | device | The bike reports its GPS position | US-026 |
-| `GET` | `/api/bikes/:id/location` | JWT | Read a bike's last position | US-026 |
-| `POST` | `/api/rentals/:id/end` | rider | Return the bike to a dock and close the ride | US-011 |
+| `GET` | `/api/bikes` | token | List and filter bikes | US-005 |
+| `POST` | `/api/bikes` | admin | Register a bike and its QR code | US-023 |
+| `PATCH` | `/api/bikes/:id/status` | admin | Maintenance or available | US-023 |
+| `POST` | `/api/bikes/:id/unlock` | rider | Scan, unlock and start the ride | US-006 |
+| `GET` | `/api/bikes/:id/lock-status` | device | Lock asks whether to open | US-006 |
+| `POST` | `/api/bikes/:id/location` | device | Bike reports its position | US-026 |
+| `GET` | `/api/bikes/:id/location` | token | Last known position | US-026 |
+| `POST` | `/api/rentals/:id/end` | rider | Dock, lock and close the ride | US-011 |
 | `GET` | `/api/rentals/history` | rider | Own past rides | US-021 |
 | `POST` | `/api/reports` | rider | Report a damaged bike | US-018 |
-| `GET` | `/api/reports` | admin | All reports, filter by status | US-027 |
+| `GET` | `/api/reports` | admin | All reports | US-027 |
 | `GET` | `/api/admin/stats` | admin | Fleet summary | US-025, US-026 |
 
-### Status codes
+Responses use `200` and `201` for success, `400` for bad input, `401` for a missing token or device key, `403` for a role that is not allowed, `404` for something that does not exist and `409` for a conflict such as a bike already in use or a full station.
 
-| Code | Meaning in this API |
-|:-:|---|
-| `200` | Request succeeded |
-| `201` | Account, station, bike, rental or report created |
-| `400` | Missing or invalid input, invalid QR code |
-| `401` | Missing or invalid token, wrong device key |
-| `403` | Role not allowed, account locked or blocked |
-| `404` | Bike, station, rental or route not found |
-| `409` | Bike already in use, active ride exists, station full, duplicate email |
+## Run it yourself
 
-## Testing
+You need Node.js 18 or newer, PostgreSQL with pgAdmin, and Postman.
 
-The collection in [`postman/`](../../postman/PedalUpAPI.postman_collection.json) has one folder per module. Login requests store their tokens in collection variables, and later requests reuse them, so the whole collection runs in order with no manual steps.
+1. **Create the database.** Make an empty database called `smart_bike_rental` and run the scripts in [`schema/`](../../schema) in this order: `01_create_tables.sql`, `02_constraints_indexes.sql`, `03_seed_data.sql`, `04_milestone3_changes.sql` and `test_passwords.sql`.
+2. **Configure.** Copy `.env.example` to `.env` and put your PostgreSQL password into `DATABASE_URL`. Keep `DEVICE_KEY=bike-device-key-123`, which the Postman collection uses.
+3. **Start the API.**
 
-<table>
-  <tr>
-    <td width="60%" align="center"><img src="../images/m3/postman-runner-all-green.png" alt="Postman Collection Runner, every request passing"></td>
-    <td width="40%" align="center"><img src="../images/m3/newman-summary.png" alt="Newman summary, 39 requests and 59 assertions, none failed"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Collection Runner in Postman</sub></td>
-    <td align="center"><sub>The same collection run from the command line with Newman</sub></td>
-  </tr>
-</table>
+   ```bash
+   npm install
+   npm run dev
+   ```
 
-To run it: reset the database with the five scripts, start the API, then in Postman choose **Import**, select the collection file and click **Run**. From a terminal, `newman run postman/PedalUpAPI.postman_collection.json` gives the same result.
+   The terminal prints `API on :3000`, and `http://localhost:3000/api/health` answers `{"status":"ok"}`.
+4. **Run the tests.** Import the collection into Postman and click **Run**, or run `newman run postman/PedalUpAPI.postman_collection.json`. Reset the database first, so every request starts from the seed data.
 
-### Negative tests
+The seed data includes a rider, `rider01@giu.example` with password `Rider123!`, and an admin, `admin1@bikes.example` with password `Admin123!`.
 
-The collection checks that the API refuses what it should, not only that it accepts valid requests.
+> [!IMPORTANT]
+> `.env` holds the database password and the token secret. It is listed in `.gitignore` and is never committed.
 
-| Case | Expected |
-|---|---|
-| No token | `401` |
-| Rider calling an admin route | `403` |
-| Admin trying to unlock a bike | `403` |
-| Fake QR code | `400` |
-| Unlocking a bike that is already in use | `409` |
-| Ending a ride twice | `409` |
-| Wrong device key | `401` |
-| Location outside the valid range | `400` |
-| Adding a bike to a full station | `409` |
+## Changes to the database
 
-<table>
-  <tr>
-    <td width="50%" align="center"><img src="../images/m3/rider-on-admin-route-403.png" alt="A rider adding a station is refused with 403"></td>
-    <td width="50%" align="center"><img src="../images/m3/device-key-wrong-401.png" alt="A wrong device key is refused with 401"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>A rider on an admin route is refused</sub></td>
-    <td align="center"><sub>A device with the wrong key is refused</sub></td>
-  </tr>
-</table>
+The API needed six columns that Milestone 2 did not have. [`04_milestone3_changes.sql`](../../schema/04_milestone3_changes.sql) adds them to the existing tables, without changing or removing anything already there.
 
-## Database changes
+1. `bikes.lock_state` tells the lock whether to open.
+2. `riders.full_name` and `riders.phone` hold the profile details.
+3. `sessions.distance_km`, `co2_saved_g` and `calories_burned` store the result of every ride.
 
-The API needed six columns that Milestone 2 did not have. They are added to existing tables by [`04_milestone3_changes.sql`](../../schema/04_milestone3_changes.sql); no existing column is changed or removed.
+---
 
-| Column | Used by |
-|---|---|
-| `bikes.lock_state` | Unlock, end ride and the lock device |
-| `riders.full_name`, `riders.phone` | Profile update |
-| `sessions.distance_km`, `co2_saved_g`, `calories_burned` | End ride and rider statistics |
-
-Every request was checked against the database in pgAdmin.
-
-<table>
-  <tr>
-    <td align="center"><img src="../images/m3/pgadmin-password-hash.png" alt="pgAdmin: passwords stored as bcrypt hashes"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>Passwords are stored as bcrypt hashes, never as plain text</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../images/m3/pgadmin-bike-after-ride.png" alt="pgAdmin: bike available, locked and back in a dock after the ride"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>After a ride ends, the bike is available, locked and parked in a dock</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="../images/m3/pgadmin-bike-location.png" alt="pgAdmin: latitude, longitude and time updated by the device"></td>
-  </tr>
-  <tr>
-    <td align="center"><sub>A location report from the device updates the position and its time</sub></td>
-  </tr>
-</table>
-
-## How it was built
-
-| Step | Work | Checked by |
-|:-:|---|---|
-| 1 | Added the six columns in `04_milestone3_changes.sql` | Running scripts 01 to 04 on an empty database |
-| 2 | Project setup: layered folders, database pool, error handler, health route | `GET /api/health` |
-| 3 | Security middleware and the auth module | Register, duplicate email, login for rider and admin, account lock |
-| 4 | Stations | Listing, admin only creation, missing token |
-| 5 | Bikes and QR codes | Filtering, full station, status changes |
-| 6 | Unlock and lock status | Fake QR code, second unlock, device key |
-| 7 | Rentals | End ride, ride history, CO2 and calories |
-| 8 | Live location | Device updates, range checks |
-| 9 | Users | Profile, update, statistics |
-| 10 | Reports and fleet statistics | Admin only access |
-| 11 | Full collection run on a fresh database | Postman Runner and Newman: 59 of 59 tests pass |
+<p align="center">Previous: <a href="../milestone-2/README.md"><b>Milestone 2, Database design</b></a> &nbsp;&nbsp;·&nbsp;&nbsp; Back to the <a href="../../README.md"><b>Overview</b></a></p>
