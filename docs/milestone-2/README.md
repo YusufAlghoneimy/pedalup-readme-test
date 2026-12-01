@@ -1,13 +1,11 @@
 <p align="center"><img src="../../docs/assets/banner-milestone-2.png" alt="Milestone 2" width="100%"></p>
 
 <p align="center">
-  <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="160"></a>
-  <a href="../../docs/milestone-1/README.md"><img src="../../docs/assets/nav-milestone-1.png" alt="Milestone 1" width="160"></a>
-  <a href="../../docs/milestone-2/README.md"><img src="../../docs/assets/nav-milestone-2-active.png" alt="Milestone 2" width="160"></a>
-  <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3.png" alt="Milestone 3" width="160"></a>
+  <a href="../../README.md"><img src="../../docs/assets/nav-overview.png" alt="Overview" width="200"></a>
+  <a href="../../docs/milestone-1/README.md"><img src="../../docs/assets/nav-milestone-1.png" alt="Milestone 1" width="200"></a>
+  <a href="../../docs/milestone-2/README.md"><img src="../../docs/assets/nav-milestone-2-active.png" alt="Milestone 2" width="200"></a>
+  <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
 </p>
-
-<p align="center"><img src="../../docs/assets/stats-milestone-2.png" alt="Key numbers" width="100%"></p>
 
 ## The diagram
 
