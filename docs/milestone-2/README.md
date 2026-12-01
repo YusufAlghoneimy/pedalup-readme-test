@@ -11,32 +11,32 @@
   <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
 </p>
 
-## The diagram
+## Entity Relationship Diagram
 
 <p align="center"><img src="../images/m2/erd.png" alt="Entity relationship diagram of the Smart Bike Rental App" width="100%"></p>
 <p align="center"><sub>Full ERD in crow's foot notation. Editable source: <a href="erd.drawio">erd.drawio</a>, opens at <a href="https://app.diagrams.net">app.diagrams.net</a>.</sub></p>
 
 Every line carries a name that reads from parent to child, such as *riders rides sessions*, and a cardinality at both ends. Primary keys are underlined, foreign keys are in italics, and unique natural keys are marked UK. The diagram is easiest to read in three parts.
 
-### People and access
+### Users and Access Control
 
 <p align="center"><img src="../images/m2/erd-riders-and-access.png" alt="Riders, admins, ID verification, blocks, areas and notifications" width="80%"></p>
 
 Each role has its own table, because a rider, an admin and a company store different data and get different permissions. A rider submits an ID photo that an admin reviews. Admins draw the green and red areas, and a rider who breaks an area rule or leaves a ride unpaid gets a block with a start and an end time. Notifications go to either a rider or an admin, never both.
 
-### Rides, stations and bikes
+### Rides, Stations and Bikes
 
 <p align="center"><img src="../images/m2/erd-rides-stations-bikes.png" alt="Sessions, complaints, maintenance, stations, docks and bikes" width="80%"></p>
 
 This is the heart of the service. A station contains docks, and a dock holds at most one bike, so a full station is simply a station with no empty dock. Every ride is one row in `sessions`, linking the rider, the bike, the start and end stations and the pricing rule that applied. Problems reported by riders land in `complaints`, and an admin can turn a complaint into a maintenance task for a technician.
 
-### Money
+### Pricing and Payments
 
 <p align="center"><img src="../images/m2/erd-money.png" alt="Subscriptions, payments, plans, companies and discounts" width="80%"></p>
 
 The company owns the prices. A change of price creates a new row in `pricing_rules` with its own start date, so an old ride keeps the price it was charged. A payment covers either one ride or one subscription and applies at most one discount, which keeps the model free of any unresolved many to many relationship.
 
-## Rules the schema follows
+## Design Conventions
 
 1. **Names.** Lowercase `snake_case`, plural table names, and every primary key named `<table>_id`.
 2. **Third normal form.** No repeating groups, no partial or transitive dependencies.
@@ -44,7 +44,7 @@ The company owns the prices. A change of price creates a new row in `pricing_rul
 4. **Business rules live in the database.** Check constraints cover statuses, email format, ride times and amounts, and partial unique indexes allow only one active ride per rider and per bike.
 5. **Time values carry a time zone,** so the database and the API always agree on how long a ride lasted.
 
-## Building the database
+## Database Setup
 
 The schema is built by three scripts in [`schema/`](../../schema), run in order on an empty database.
 
@@ -54,12 +54,12 @@ The schema is built by three scripts in [`schema/`](../../schema), run in order 
 
 In pgAdmin: create a database named `smart_bike_rental`, open **Tools → Query Tool**, run the three files in order with **F5**, then refresh **Schemas → public → Tables** to see the nineteen tables.
 
-## Traceability
+## Requirements Traceability
 
 Every Must story is covered by at least one table.
 
 <details>
-<summary><b>Tables and the user stories they serve</b></summary>
+<summary><b>Table to User Story Mapping</b></summary>
 <br>
 
 | Table | User stories |

@@ -7,13 +7,13 @@
   <a href="docs/milestone-3/README.md"><img src="docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
 </p>
 
-## What PedalUp does
+## Project Overview
 
 PedalUp rents bikes to GIU students and staff. A rider signs up with a university email, picks a station on the map, scans the QR code on a bike and rides. Minutes are billed as they are used, a ride may last one hour before the higher rate starts, and the bike goes back into a free dock at any of the five stations. Admins keep the fleet running, and the operating company sets the prices.
 
 The project is built in milestones. Each one has its own page, reachable from the buttons above.
 
-## Three milestones
+## Milestones
 
 <p align="center">
   <a href="docs/milestone-1/README.md"><img src="docs/images/thumbs/milestone-1.png" alt="Milestone 1 wireframes" width="31%"></a>
@@ -29,7 +29,7 @@ The project is built in milestones. Each one has its own page, reachable from th
 
 **[Milestone 3, Backend API.](docs/milestone-3/README.md)** An Express API with JWT security and 19 endpoints, from sign up to unlocking a bike and ending the ride. A Postman collection of 39 requests proves it works.
 
-## How the system fits together
+## System Architecture
 
 ```mermaid
 %%{init: {'theme':'base','themeVariables':{'fontSize':'16px','primaryColor':'#ede9fe','primaryBorderColor':'#7c3aed','primaryTextColor':'#1e1033','secondaryColor':'#f5f3ff','tertiaryColor':'#faf5ff','lineColor':'#8b5cf6','clusterBkg':'#f5f3ff','clusterBorder':'#a78bfa','edgeLabelBackground':'#f5f3ff','actorBkg':'#7c3aed','actorBorder':'#5b21b6','actorTextColor':'#ffffff','actorLineColor':'#a78bfa','signalColor':'#8b5cf6','signalTextColor':'#8b5cf6','labelBoxBkgColor':'#7c3aed','labelTextColor':'#ffffff','noteBkgColor':'#ede9fe','noteBorderColor':'#7c3aed','noteTextColor':'#1e1033','sequenceNumberColor':'#ffffff'}}}%%
@@ -61,7 +61,7 @@ Riders and admins log in and send a token with every request. The lock and the G
 | 07 | Yusuf Osama | 16009255 |
 | 08 | Omar Khashaba | 16002667 |
 
-## Repository layout
+## Repository Structure
 
 ```text
 pedalup/
@@ -79,7 +79,7 @@ pedalup/
 └── .env.example               configuration template
 ```
 
-## Quick start
+## Getting Started
 
 ```bash
 npm install
@@ -87,4 +87,4 @@ cp .env.example .env      # add your PostgreSQL password
 npm run dev               # API on http://localhost:3000/api
 ```
 
-Create the database first. The full setup is on the [Milestone 3 page](docs/milestone-3/README.md#run-it-yourself).
+Create the database first. The full setup is on the [Milestone 3 page](docs/milestone-3/README.md#installation-and-setup).

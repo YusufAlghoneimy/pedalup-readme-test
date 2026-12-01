@@ -11,7 +11,7 @@
   <a href="../../docs/milestone-3/README.md"><img src="../../docs/assets/nav-milestone-3.png" alt="Milestone 3" width="200"></a>
 </p>
 
-## Where it started
+## Client Meeting
 
 The client is the course doctor, acting as Product Owner. The whole team sat in one meeting: a main interviewer asked fifteen prepared questions in order, a note taker wrote the answers down, and everyone else took notes of their own. Anything the client did not answer was written down as a team assumption, never as a fact.
 
@@ -28,7 +28,7 @@ The meeting fixed the rules the rest of the project is built on:
 6. **Admins are alerted** when a station drops below five bikes.
 7. **The service runs from 7 AM to 10 PM.**
 
-## From notes to backlog
+## Requirements Process
 
 The backlog came out of six steps, each with its own document:
 
@@ -39,7 +39,7 @@ The backlog came out of six steps, each with its own document:
 5. **Team review.** The final backlog of thirty stories, each with a priority and acceptance criteria.
 6. **Traceability and screens.** Every story linked back to the meeting, plus a Figma prompt and the wireframes below.
 
-## The backlog
+## Product Backlog
 
 Thirty stories: 21 for the Rider, 7 for the Admin and 2 for the Company. The client did not rank features, so the team set priorities from what the client stressed most: GIU only access, QR unlocking, per minute pricing, the riding areas, low bike alerts and tracking.
 
@@ -50,7 +50,7 @@ Thirty stories: 21 for the Rider, 7 for the Admin and 2 for the Company. The cli
 <p align="center"><sub>Left: the backlog summary. Right: stories written out with Given, When and Then acceptance criteria.</sub></p>
 
 <details>
-<summary><b>All 30 user stories</b></summary>
+<summary><b>User Stories (30)</b></summary>
 <br>
 
 | ID | Role | Priority | Story |
@@ -92,7 +92,7 @@ Thirty stories: 21 for the Rider, 7 for the Admin and 2 for the Company. The cli
 
 Low fidelity screens for every role. The code under each screen names the stories it covers, so any screen can be traced back to the backlog.
 
-### Rider app
+### Rider Interface
 
 <p align="center">
   <img src="../images/m1/wireframe-rider-1.png" alt="Rider screens: sign up, ID upload, map, station, unlock, ride session" width="49%">
@@ -101,7 +101,7 @@ Low fidelity screens for every role. The code under each screen names the storie
 
 The rider's path runs from sign up and ID upload, to the station map, to scanning a bike and watching the ride timer. The second set covers what can happen during and after a ride: the red area alert, a full station with the nearest free docks, payment by card or wallet, subscription plans and the chatbot.
 
-### Admin and Company
+### Admin and Company Interfaces
 
 <p align="center">
   <img src="../images/m1/wireframe-admin.png" alt="Admin screens: stations and bikes, ID review, live map, maintenance" width="49%">
