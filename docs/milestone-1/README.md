@@ -90,16 +90,7 @@ Thirty stories: 21 for the Rider, 7 for the Admin and 2 for the Company. The cli
 
 ## Wireframes
 
-Low fidelity screens for every role. The code under each screen names the stories it covers, so any screen can be traced back to the backlog.
-
-### Rider Interface
-
-<p align="center">
-  <img src="../images/m1/wireframe-rider-1.png" alt="Rider screens: sign up, ID upload, map, station, unlock, ride session" width="49%">
-  <img src="../images/m1/wireframe-rider-2.png" alt="Rider screens: area alert, return, payment, plans, menu, chatbot" width="49%">
-</p>
-
-The rider's path runs from sign up and ID upload, to the station map, to scanning a bike and watching the ride timer. The second set covers what can happen during and after a ride: the red area alert, a full station with the nearest free docks, payment by card or wallet, subscription plans and the chatbot.
+Low fidelity desktop screens for the Admin and Company dashboards. The code under each screen names the stories it covers, so any screen can be traced back to the backlog.
 
 ### Admin and Company Interfaces
 
